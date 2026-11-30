@@ -433,9 +433,12 @@ async def get_regional_means(
     **Response format:**
     ```json
     {
+      "scenarios": {
         "s0011": {
-            "historical": {"NOD_AG": 2.896, "SOD_AG": 3.265, "NOD_DW": 1.445, "SOD_DW": 2.388, "NOD_EFLOWS": 3.537, "SOD_EFLOWS": 4.08, "NOD_GW": 2.414, "SOD_GW": 2.727, "NOD_RES": 1.817, "SOD_RES": 3.231},
-            "ecv": {"NOD_AG": 2.992, "SOD_AG": 3.311, "NOD_DW": 1.785, "SOD_DW": 2.474, "NOD_EFLOWS": 3.691, "SOD_EFLOWS": 4.057, "NOD_GW": 2.45, "SOD_GW": 2.799, "NOD_RES": 1.898, "SOD_RES": 2.958},
+            "hydroclimates": {
+                "historical": {"nod_ag": 2.896, "sog_ag": 3.265, "nod_dw": 1.445, "sog_dw": 2.388, "nod_eflows": 3.537, "sog_eflows": 4.08, "nod_gw": 2.414, "sog_gw": 2.727, "nod_res": 1.817, "sog_res": 3.231},
+                "ecv": {"nod_ag": 2.992, "sog_ag": 3.311, "nod_dw": 1.785, "sog_dw": 2.474, "nod_eflows": 3.691, "sog_eflows": 4.057, "nod_gw": 2.45, "sog_gw": 2.799, "nod_res": 1.898, "sog_res": 2.958}
+            }
         },
     }
     ```
@@ -446,15 +449,15 @@ async def get_regional_means(
             rtm.scenario_short_code,
             rtm.hydroclimate,
             rtm.nod_ag,
-            rtm.sog_ag,
+            rtm.sod_ag,
             rtm.nod_dw,
-            rtm.sog_dw,
+            rtm.sod_dw,
             rtm.nod_eflows,
-            rtm.sog_eflows,
+            rtm.sod_eflows,
             rtm.nod_gw,
-            rtm.sog_gw,
+            rtm.sod_gw,
             rtm.nod_res,
-            rtm.sog_res
+            rtm.sod_res
         FROM regional_tier_mean rtm
         ORDER BY rtm.scenario_short_code, rtm.hydroclimate
         """
@@ -471,27 +474,27 @@ async def get_regional_means(
                 result[scenario_id] = {}
 
             nod_ag = safe_float(row["nod_ag"])
-            sog_ag = safe_float(row["sog_ag"])
+            sod_ag = safe_float(row["sod_ag"])
             nod_dw = safe_float(row["nod_dw"])
-            sog_dw = safe_float(row["sog_dw"])
+            sod_dw = safe_float(row["sod_dw"])
             nod_eflows = safe_float(row["nod_eflows"])
-            sog_eflows = safe_float(row["sog_eflows"])
+            sod_eflows = safe_float(row["sod_eflows"])
             nod_gw = safe_float(row["nod_gw"])
-            sog_gw = safe_float(row["sog_gw"])
+            sod_gw = safe_float(row["sod_gw"])
             nod_res = safe_float(row["nod_res"])
-            sog_res = safe_float(row["sog_res"])
+            sod_res = safe_float(row["sod_res"])
 
             result[scenario_id][hydroclimate] = {
                 "nod_ag": nod_ag,
-                "sog_ag": sog_ag,
+                "sod_ag": sod_ag,
                 "nod_dw": nod_dw,
-                "sog_dw": sog_dw,
+                "sod_dw": sod_dw,
                 "nod_eflows": nod_eflows,
-                "sog_eflows": sog_eflows,
+                "sod_eflows": sod_eflows,
                 "nod_gw": nod_gw,
-                "sog_gw": sog_gw,
+                "sod_gw": sod_gw,
                 "nod_res": nod_res,
-                "sog_res": sog_res
+                "sod_res": sod_res
             }
 
         out = {

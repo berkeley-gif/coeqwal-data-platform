@@ -1,5 +1,5 @@
 -- Target table structure validation comment:
--- Table: climate_data
+-- Table: regional_tier_mean
 -- Columns: scenario, hydroclimate, nod_ag, sod_ag, nod_dw, sod_dw, nod_eflows, sod_eflows, nod_gw, sod_gw, nod_res, sod_res
 
 INSERT INTO regional_tier_mean (scenario_short_code, hydroclimate, nod_ag, sod_ag, nod_dw, sod_dw, nod_eflows, sod_eflows, nod_gw, sod_gw, nod_res, sod_res) VALUES
