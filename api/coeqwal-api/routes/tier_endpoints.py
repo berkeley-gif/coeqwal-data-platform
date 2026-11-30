@@ -501,7 +501,6 @@ async def get_regional_means(
             },
             "count": len(result),
         }
-        _batch_cache[cache_key] = out
         return out
     except HTTPException:
         raise
