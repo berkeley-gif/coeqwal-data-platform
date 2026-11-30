@@ -420,6 +420,96 @@ async def get_batch_scenario_tiers(
         raise HTTPException(status_code=500, detail="Database query failed")
 
 
+@router.get("/regional_means", summary="Get NOD/SOD regional means for all scenarios")
+async def get_regional_means(
+    response: Response,
+    connection: asyncpg.Connection = Depends(get_db),
+) -> Dict[str, Any]:
+    """
+    Fetch all regional tier means for all scenarios in a single request.
+
+    **Example:** `GET /api/tiers/regional_means`
+
+    **Response format:**
+    ```json
+    {
+      "scenarios": {
+        "s0011": {
+            "hydroclimates": {
+                "historical": {"nod_ag": 2.896, "sog_ag": 3.265, "nod_dw": 1.445, "sog_dw": 2.388, "nod_eflows": 3.537, "sog_eflows": 4.08, "nod_gw": 2.414, "sog_gw": 2.727, "nod_res": 1.817, "sog_res": 3.231},
+                "ecv": {"nod_ag": 2.992, "sog_ag": 3.311, "nod_dw": 1.785, "sog_dw": 2.474, "nod_eflows": 3.691, "sog_eflows": 4.057, "nod_gw": 2.45, "sog_gw": 2.799, "nod_res": 1.898, "sog_res": 2.958}
+            }
+        },
+    }
+    ```
+    """
+    try:
+        query = """
+        SELECT
+            rtm.scenario_short_code,
+            rtm.hydroclimate,
+            rtm.nod_ag,
+            rtm.sod_ag,
+            rtm.nod_dw,
+            rtm.sod_dw,
+            rtm.nod_eflows,
+            rtm.sod_eflows,
+            rtm.nod_gw,
+            rtm.sod_gw,
+            rtm.nod_res,
+            rtm.sod_res
+        FROM regional_tier_mean rtm
+        ORDER BY rtm.scenario_short_code, rtm.hydroclimate
+        """
+
+        rows = await connection.fetch(query)
+
+        result: Dict[str, Dict[str, Any]] = {}
+
+        for row in rows:
+            scenario_id = row["scenario_short_code"]
+            hydroclimate = row["hydroclimate"]
+
+            if scenario_id not in result:
+                result[scenario_id] = {}
+
+            nod_ag = safe_float(row["nod_ag"])
+            sod_ag = safe_float(row["sod_ag"])
+            nod_dw = safe_float(row["nod_dw"])
+            sod_dw = safe_float(row["sod_dw"])
+            nod_eflows = safe_float(row["nod_eflows"])
+            sod_eflows = safe_float(row["sod_eflows"])
+            nod_gw = safe_float(row["nod_gw"])
+            sod_gw = safe_float(row["sod_gw"])
+            nod_res = safe_float(row["nod_res"])
+            sod_res = safe_float(row["sod_res"])
+
+            result[scenario_id][hydroclimate] = {
+                "nod_ag": nod_ag,
+                "sod_ag": sod_ag,
+                "nod_dw": nod_dw,
+                "sod_dw": sod_dw,
+                "nod_eflows": nod_eflows,
+                "sod_eflows": sod_eflows,
+                "nod_gw": nod_gw,
+                "sod_gw": sod_gw,
+                "nod_res": nod_res,
+                "sod_res": sod_res
+            }
+
+        out = {
+            "scenarios": {
+                sid: {"scenario": sid, "hydroclimates": hydroclimates}
+                for sid, hydroclimates in result.items()
+            },
+            "count": len(result),
+        }
+        return out
+    except HTTPException:
+        raise
+    except Exception as e:
+        log.error(f"batch tiers query failed: {e}")
+        raise HTTPException(status_code=500, detail="Database query failed")
 # =============================================================================
 # PER-LOCATION TIER ASSIGNMENTS
 # =============================================================================
